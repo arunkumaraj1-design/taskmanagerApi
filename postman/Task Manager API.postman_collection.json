@@ -1,0 +1,228 @@
+{
+  "info": {
+    "name": "Task Manager API",
+    "description": "CRUD, validation, parser, subtasks, idempotency, and list query requests.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://localhost:8000/api" },
+    { "key": "task_id", "value": "1" },
+    { "key": "subtask_id", "value": "3" },
+    { "key": "idempotency_key", "value": "demo-create-001" }
+  ],
+  "item": [
+    {
+      "name": "Tasks",
+      "item": [
+        {
+          "name": "Create task (idempotent)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Idempotency-Key", "value": "{{idempotency_key}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"title\": \"Pay rent\",\n  \"description\": \"Pay rent for the apartment\",\n  \"due_date\": \"2026-12-01\",\n  \"priority\": \"high\"\n}" },
+            "url": "{{base_url}}/tasks/"
+          }
+        },
+        {
+          "name": "Replay create (same key and body)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Idempotency-Key", "value": "{{idempotency_key}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"title\": \"Pay rent\",\n  \"description\": \"Pay rent for the apartment\",\n  \"due_date\": \"2026-12-01\",\n  \"priority\": \"high\"\n}" },
+            "url": "{{base_url}}/tasks/"
+          }
+        },
+        {
+          "name": "Pagination fixtures and page 2 request",
+          "item": [
+            { "name": "Seed pagination task 01", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"title\":\"Rent fixture 01\",\"description\":\"Search rent fixture 01\",\"completed\":false,\"priority\":\"high\"}" }, "url": "{{base_url}}/tasks/" } },
+            { "name": "Seed pagination task 02", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"title\":\"Rent fixture 02\",\"description\":\"Search rent fixture 02\",\"completed\":false,\"priority\":\"high\"}" }, "url": "{{base_url}}/tasks/" } },
+            { "name": "Seed pagination task 03", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"title\":\"Rent fixture 03\",\"description\":\"Search rent fixture 03\",\"completed\":false,\"priority\":\"high\"}" }, "url": "{{base_url}}/tasks/" } },
+            { "name": "Seed pagination task 04", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"title\":\"Rent fixture 04\",\"description\":\"Search rent fixture 04\",\"completed\":false,\"priority\":\"high\"}" }, "url": "{{base_url}}/tasks/" } },
+            { "name": "Seed pagination task 05", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"title\":\"Rent fixture 05\",\"description\":\"Search rent fixture 05\",\"completed\":false,\"priority\":\"high\"}" }, "url": "{{base_url}}/tasks/" } },
+            { "name": "Seed pagination task 06", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"title\":\"Rent fixture 06\",\"description\":\"Search rent fixture 06\",\"completed\":false,\"priority\":\"high\"}" }, "url": "{{base_url}}/tasks/" } },
+            { "name": "Seed pagination task 07", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"title\":\"Rent fixture 07\",\"description\":\"Search rent fixture 07\",\"completed\":false,\"priority\":\"high\"}" }, "url": "{{base_url}}/tasks/" } },
+            { "name": "Seed pagination task 08", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"title\":\"Rent fixture 08\",\"description\":\"Search rent fixture 08\",\"completed\":false,\"priority\":\"high\"}" }, "url": "{{base_url}}/tasks/" } },
+            { "name": "Seed pagination task 09", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"title\":\"Rent fixture 09\",\"description\":\"Search rent fixture 09\",\"completed\":false,\"priority\":\"high\"}" }, "url": "{{base_url}}/tasks/" } },
+            { "name": "Seed pagination task 10", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"title\":\"Rent fixture 10\",\"description\":\"Search rent fixture 10\",\"completed\":false,\"priority\":\"high\"}" }, "url": "{{base_url}}/tasks/" } },
+            { "name": "Seed pagination task 11", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"title\":\"Rent fixture 11\",\"description\":\"Search rent fixture 11\",\"completed\":false,\"priority\":\"high\"}" }, "url": "{{base_url}}/tasks/" } },
+            { "name": "List tasks page 2 with combined filters", "request": { "method": "GET", "url": "{{base_url}}/tasks/?page=2&completed=false&priority=high&search=rent&ordering=-created_at" } }
+          ]
+        },
+        {
+          "name": "Invalid task (error contract)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"title\": \" \",\n  \"description\": \"\",\n  \"due_date\": \"2026-02-30\",\n  \"priority\": \"urgent\"\n}" },
+            "url": "{{base_url}}/tasks/"
+          }
+        },
+        { "name": "Retrieve task", "request": { "method": "GET", "url": "{{base_url}}/tasks/{{task_id}}/" } },
+        {
+          "name": "Replace task",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"title\": \"Pay rent\",\n  \"description\": \"Pay rent on time\",\n  \"completed\": false,\n  \"priority\": \"medium\"\n}" },
+            "url": "{{base_url}}/tasks/{{task_id}}/"
+          }
+        },
+        {
+          "name": "Partially update task",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"completed\": true\n}" },
+            "url": "{{base_url}}/tasks/{{task_id}}/"
+          }
+        },
+        {
+          "name": "Invalid completed type",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"title\": \"Invalid boolean\",\n  \"description\": \"completed must be boolean\",\n  \"completed\": \"sometimes\"\n}" },
+            "url": "{{base_url}}/tasks/"
+          }
+        },
+        {
+          "name": "Create from reminder text",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Idempotency-Key", "value": "{{text_idempotency_key}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"text\": \"Remind me to pay rent on the 1st of every month\"\n}" },
+            "url": "{{base_url}}/tasks/from-text/"
+          }
+        },
+        { "name": "Count before parser rejection", "request": { "method": "GET", "url": "{{base_url}}/tasks/?page=1" } },
+        {
+          "name": "Invalid parser output (502, no row saved)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"text\": \"tomorrow\"\n}" },
+            "url": "{{base_url}}/tasks/from-text/"
+          }
+        },
+        { "name": "Count after parser rejection", "request": { "method": "GET", "url": "{{base_url}}/tasks/?page=1" } },
+        {
+          "name": "Create one subtask",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Idempotency-Key", "value": "{{subtask_idempotency_key}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"title\": \"Check the bank balance\",\n  \"description\": \"Confirm funds are available\"\n}" },
+            "url": "{{base_url}}/tasks/{{task_id}}/subtasks/"
+          }
+        },
+        { "name": "List subtasks", "request": { "method": "GET", "url": "{{base_url}}/tasks/{{task_id}}/subtasks/" } },
+        {
+          "name": "Reject a subtask that is itself a subtask (400)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"title\": \"Nested child\",\n  \"description\": \"This should be rejected\"\n}" },
+            "url": "{{base_url}}/tasks/{{subtask_id}}/subtasks/"
+          }
+        },
+        {
+          "name": "Break down task (idempotent)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Idempotency-Key", "value": "{{breakdown_idempotency_key}}" }],
+            "url": "{{base_url}}/tasks/{{task_id}}/breakdown/"
+          }
+        },
+        { "name": "List high priority tasks", "request": { "method": "GET", "url": "{{base_url}}/tasks/priority/high/?page=1" } },
+        { "name": "Unknown task ID (404 error contract)", "request": { "method": "GET", "url": "{{base_url}}/tasks/999999/" } },
+        {
+          "name": "Idempotency conflict (same key, different body)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Idempotency-Key", "value": "{{idempotency_key}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"title\": \"A different body\",\n  \"description\": \"Conflict example\"\n}" },
+            "url": "{{base_url}}/tasks/"
+          }
+        },
+        { "name": "Delete task and its subtasks", "request": { "method": "DELETE", "url": "{{base_url}}/tasks/{{task_id}}/" } },
+        { "name": "Deleted parent returns 404", "request": { "method": "GET", "url": "{{base_url}}/tasks/{{task_id}}/" } },
+        { "name": "Cascaded child returns 404", "request": { "method": "GET", "url": "{{base_url}}/tasks/{{subtask_id}}/" } }
+      ]
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "const name = pm.info.requestName;",
+          "if (name === 'Create task (idempotent)') pm.collectionVariables.set('idempotency_key', pm.variables.replaceIn('{{$guid}}'));",
+          "if (name === 'Create from reminder text') pm.collectionVariables.set('text_idempotency_key', pm.variables.replaceIn('{{$guid}}'));",
+          "if (name === 'Create one subtask') pm.collectionVariables.set('subtask_idempotency_key', pm.variables.replaceIn('{{$guid}}'));",
+          "if (name === 'Break down task (idempotent)') pm.collectionVariables.set('breakdown_idempotency_key', pm.variables.replaceIn('{{$guid}}'));"
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "const name = pm.info.requestName;",
+          "const expected = {",
+          "  'Create task (idempotent)': 201,",
+          "  'Replay create (same key and body)': 201,",
+          "  'Invalid task (error contract)': 400,",
+          "  'Retrieve task': 200,",
+          "  'Replace task': 200,",
+          "  'Partially update task': 200,",
+          "  'Invalid completed type': 400,",
+          "  'Create from reminder text': 201,",
+          "  'Count before parser rejection': 200,",
+          "  'Invalid parser output (502, no row saved)': 502,",
+          "  'Count after parser rejection': 200,",
+          "  'Create one subtask': 201,",
+          "  'List subtasks': 200,",
+          "  'Reject a subtask that is itself a subtask (400)': 400,",
+          "  'Break down task (idempotent)': 201,",
+          "  'List high priority tasks': 200,",
+          "  'Unknown task ID (404 error contract)': 404,",
+          "  'Idempotency conflict (same key, different body)': 422,",
+          "  'Delete task and its subtasks': 204,",
+          "  'Deleted parent returns 404': 404,",
+          "  'Cascaded child returns 404': 404",
+          "};",
+          "const seedRequest = name.startsWith('Seed pagination task ');",
+          "const pageRequest = name === 'List tasks page 2 with combined filters';",
+          "const expectedStatus = seedRequest ? 201 : (pageRequest ? 200 : expected[name]);",
+          "pm.test(name + ' returns HTTP ' + expectedStatus, function () { pm.response.to.have.status(expectedStatus); });",
+          "if (name === 'Create task (idempotent)' && pm.response.code === 201) { pm.collectionVariables.set('task_id', String(pm.response.json().id)); }",
+          "if (name === 'Create one subtask' && pm.response.code === 201) { pm.collectionVariables.set('subtask_id', String(pm.response.json().id)); }",
+          "if (name === 'Replay create (same key and body)') { pm.test('same id is replayed', function () { pm.expect(pm.response.json().id).to.eql(Number(pm.collectionVariables.get('task_id'))); }); }",
+          "if (pageRequest && pm.response.code === 200) { const body = pm.response.json(); pm.test('page 2 has the expected pagination envelope', function () { pm.expect(body.count).to.be.at.least(11); pm.expect(body.results.length).to.be.at.least(1); pm.expect(body.results.length).to.be.at.most(10); }); }",
+          "if (name === 'Count before parser rejection' && pm.response.code === 200) { pm.collectionVariables.set('task_count_before_parser_error', String(pm.response.json().count)); }",
+          "if (name === 'Count after parser rejection' && pm.response.code === 200) { pm.test('parser failure saved no row', function () { pm.expect(pm.response.json().count).to.eql(Number(pm.collectionVariables.get('task_count_before_parser_error'))); }); }",
+          "if (name === 'List subtasks' && pm.response.code === 200) { pm.test('subtasks are returned as an array', function () { pm.expect(pm.response.json()).to.be.an('array'); }); }",
+          "if (name === 'Break down task (idempotent)' && pm.response.code === 201) { pm.test('all breakdown items are children of the task', function () { const rows = pm.response.json(); pm.expect(rows).to.be.an('array').that.is.not.empty; rows.forEach(function (row) { pm.expect(row.parent).to.eql(Number(pm.collectionVariables.get('task_id'))); }); }); }",
+          "if ([400, 404, 422, 502].includes(pm.response.code)) { pm.test('error uses the documented envelope', function () { const error = pm.response.json().error; pm.expect(error.code).to.be.a('string'); pm.expect(error.message).to.be.a('string'); pm.expect(error.details).to.be.an('array'); error.details.forEach(function (item) { pm.expect(item.field).to.be.a('string'); pm.expect(item.issue).to.be.a('string'); }); }); }"
+        ]
+      }
+    }
+  ]
+}
